@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emergency Room Patient Management</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Emergency Room Patient Management</h1>
+
+    <!-- Form to add patient -->
+    <div class="form-section">
+      <h2>Add New Patient</h2>
+      <form id="patientForm">
+        <input type="number" id="id" placeholder="Patient ID" required>
+        <input type="text" id="name" placeholder="Name" required>
+        <input type="number" id="age" placeholder="Age" required>
+        <input type="text" id="gender" placeholder="Gender" required>
+        <input type="text" id="disease" placeholder="Disease" required>
+        <input type="text" id="complaint" placeholder="Complaint" required>
+        <button type="submit">Add Patient</button>
+      </form>
+    </div>
+
+    <!-- Patient Tables -->
+    <div class="tables-section">
+      <h2>Waiting Patients</h2>
+      <table id="waitingTable">
+        <thead>
+          <tr>
+            <th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Disease</th><th>Complaint</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <h2>Treated Patients</h2>
+      <table id="treatedTable">
+        <thead>
+          <tr>
+            <th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Disease</th><th>Complaint</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <button id="treatBtn">Treat Next Patient</button>
+      <button id="undoBtn">Undo Last Action</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,98 +1,144 @@
+#include <deque>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <list>
 #include <queue>
 #include <stack>
 #include <string>
+#include <utility>
+#include "PatientBST.h"
+#include "Patient.h"
 using namespace std;
-
-// create a structure for Patient
-struct Patient {
-  int id;
-  string name;
-  unsigned int age;
-  string gender;
-  string disease;
-  string complaint;
-
-  // create a parameterized constructor for Patient class
-  Patient(int id, string name, unsigned int age, string gender, string disease,
-          string complaint) {
-    this->id = id;
-    this->name = name;
-    this->age = age;
-    this->gender = gender;
-    this->disease = disease;
-    this->complaint = complaint;
-  }
-};
 
 // create a PatientDataModel that manages the patient records using a queue and
 // a list
 class PatientDataModel {
 private:
   // create a queue
-  queue<Patient> q;
+  deque<Patient> dq;
   // create a list
   list<Patient> l;
   // create a stack to handle Undo case
-  stack < pair<string, Patient> history;
+  stack<pair<string, Patient>> history;
 
 public:
+  // Check for duplicate ID
+  bool isDuplicateID(int id) {
+    // Check treated list
+    for (const auto &p : l) if (p.id == id) return true;
+    
+    // Check waiting deque using a simple range-based loop (No copying!)
+    for (const auto &p : dq) if (p.id == id) return true;
+
+    return false;
+}
+
   // function to add a patient record to the queue
   void addPatientRecord(const Patient &p) {
-    q.push(p);
+    // Check for duplicate ID before adding
+    if (isDuplicateID(p.id)) {
+      cout << "Patient with ID " << p.id << " already exists!\n";
+      return;
+    }
+
+    dq.push_back(p);
     Patient PatientX = p;
     history.push({"ADD", PatientX});
   }
   // function to treat a patient record from the queue and add it to the list
   void treatPatient() {
-    if (q.empty()) {
+    // if the queue is empty,there is no patient to treat
+    if (dq.empty()) {
       cout << "No patients to treat..." << endl;
       return;
     }
-    Patient p = q.front();
+
+    Patient p = dq.front();
     l.push_back(p);
+
     Patient PatientY = p;
     history.push({"TREAT", PatientY});
-    q.pop();
+    dq.pop_front();
   }
 
-  void UndoPatient() {
+  // function that undo the last action performed (either adding a patient or
+  // treating a patient)
+  void undoLastAction() {
+    // if the history stack is empty, there is no action to undo
     if (history.empty()) {
       cout << "Nothing to undo" << endl;
       return;
     }
 
-    string action = history.top().first;
-    Patient patient = history.top().second;
+    auto last = history.top();
+    string action = last.first;
+    Patient p = last.second;
+
+    // if the last action was ADD, we need to remove the last added patient from
+    // the queue
     if (action == "ADD") {
-       
-    } else if (action == "TREAT") {
-      //  l.remove(patient.id);
-      for (auto it: l)
-      {
-        l.
+      // Undo ADD = remove last element from queue
+      if (dq.empty()) {
+        cout << "Queue is empty, can't undo ADD" << endl;
+        return;
       }
-       queue<Patient> tempQ;
-      // push the undo patient into temporary queue
-       tempQ.push(patient);
-       while(!q.empty()){
-            tempQ.push(q.front());
-            q.pop();
-       }  
-       q = tempQ;
+
+      // queue<Patient> tempQ;
+
+      // // Move all except last element
+      // while (q.size() > 1) {
+      //   tempQ.push(q.front());
+      //   q.pop();
+      // }
+
+      // // Remove the last (recently added) patient
+      // q.pop();
+
+      // q = tempQ;
+      // Alternative: Just pop the last element
+      dq.pop_back();
     }
+
+    // if the last action was TREAT, we need to move the last treated patient
+    // back to the front of the queue and remove it from the treated list
+    else if (action == "TREAT") {
+      // Undo TREAT = move last treated patient back to front of queue
+      if (l.empty()) {
+        cout << "Treated list is empty, can't undo TREAT" << endl;
+        return;
+      }
+
+      // Get last treated patient
+      // Patient p = l.back();
+      l.pop_back();
+
+      // // Insert at FRONT of queue
+      // queue<Patient> tempQ;
+      // tempQ.push(p);
+
+      // while (!q.empty()) {
+      //   tempQ.push(q.front());
+      //   q.pop();
+      // }
+
+      // q = tempQ;
+      // Alternative: just add to the front of deque
+      dq.push_front(p);
+    }
+
     history.pop();
+    cout << "Undo successful!\n";
   }
 
-  // Non-const method to ask the user
+  // function to allow the user to choose which records to view (waiting
+  // patients, treated patients, or both)
   void chooseRecordsToView() {
     cout
         << "1. View Waiting Patients\n2. View Treated Patients\n3. View Both\n";
     int choice;
     cin >> choice;
-    cin.ignore();
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
     switch (choice) {
     case 1:
       showWaitingPatients();
@@ -110,52 +156,51 @@ public:
     }
   }
 
+  // Print headers only once
+  void showPatientHeader() const {
+    cout << setw(3) << "ID" << setw(15) << "Name" << setw(10) << "Age"
+         << setw(10) << "Gender" << setw(15) << "Disease" << setw(20)
+         << "Complaint" << endl;
+    cout << string(70, '=') << "\n";
+  }
   void showWaitingPatients() const {
-    if (q.empty()) {
+    // if the queue is empty, there are no waiting patients to show
+    if (dq.empty()) {
       cout << "No Waiting Patient for Viewing Records!" << endl;
       return;
     }
 
-    // create another queue to copy the elements of original queue
-    queue<Patient> cq = q;
+    // // create aqueue to copy the elements of original deque
+    // queue<Patient> temp(dq);
     auto countPatient = 0;
     cout << "\n \t \t \t \t \t \t \t Waiting Patients: " << endl;
-    cout << "\n \t \t \t \t \t \t \t----------------------" << endl;
-    while (!cq.empty()) {
-      const Patient &cp = cq.front();
+    cout << "\n \t \t \t \t \t \t \t---------------------" << endl;
+    showPatientHeader();
+      for(auto &p : dq){
       cout << "Patient " << (++countPatient) << endl;
-      cout << setw(3) << "ID" << setw(15) << "Name" << setw(10) << "Age"
-           << setw(10) << "Gender" << setw(15) << "Disease" << setw(20)
-           << "Complaint" << endl;
-      cout << string(70, '=') << "\n";
-      cout << setw(3) << cp.id << setw(15) << cp.name << setw(10) << cp.age
-           << setw(10) << cp.gender << setw(15) << cp.disease << setw(20)
-           << cp.complaint << endl;
-      cq.pop();
+      cout << setw(3) << p.id << setw(15) << p.name << setw(5) << p.age
+           << setw(10) << p.gender << setw(15) << p.disease << setw(20)
+           << p.complaint << "\n";
     }
-    cout << "\nTotal Waiting Patients: " << q.size() << "\n";
+    cout << "\nTotal Waiting Patients: " << dq.size() << "\n";
   }
 
   void showTreatedPatients() const {
-    // if
+    // if the list is empty, there are no treated patients to show
     if (l.empty()) {
-      cout << "No Treating Patient for Viewing Records!" << endl;
+      cout << "No Treated Patients for Viewing Records!" << endl;
       return;
     }
 
     cout << "\n \t \t \t \t \t \t \t Treated Patients: " << endl;
     cout << "\n \t \t \t \t \t \t \t----------------------" << endl;
+    showPatientHeader();
     auto countPatient = 0;
-    for (auto it = l.begin(); it != l.end(); ++it) {
-      const Patient &cl = *it;
+    for (const auto &p : l) {
       cout << "Patient " << (++countPatient) << endl;
-      cout << setw(3) << "ID" << setw(15) << "Name" << setw(10) << "Age"
-           << setw(10) << "Gender" << setw(15) << "Disease" << setw(20)
-           << "Complaint" << endl;
-      cout << string(70, '-') << "\n";
-      cout << setw(3) << cl.id << setw(15) << cl.name << setw(10) << cl.age
-           << setw(10) << cl.gender << setw(15) << cl.disease << setw(20)
-           << cl.complaint << endl;
+      cout << setw(3) << p.id << setw(15) << p.name << setw(5) << p.age
+           << setw(10) << p.gender << setw(15) << p.disease << setw(20)
+           << p.complaint << "\n";
     }
     cout << "\nTotal Treated Patients: " << l.size() << "\n";
   }
@@ -165,6 +210,7 @@ public:
 void instructions();
 void test(PatientDataModel &);
 void addPatient(PatientDataModel &);
+// main function to run the program
 int main() {
   cout << "\n \t \t \t \t \t \t Emergency Room Patient Management System..."
        << endl;
@@ -194,10 +240,10 @@ void addPatient(PatientDataModel &pdm) {
   getline(cin, name);
   cout << "Enter Patient id :..." << endl;
   cin >> id;
-  cin.ignore();
+  cin.ignore(numeric_limits<streamsize>::max(), '\n');
   cout << "Enter Patient age :..." << endl;
   cin >> age;
-  cin.ignore();
+  cin.ignore(numeric_limits<streamsize>::max(), '\n');
   cout << "Enter Patient gender :..." << endl;
   getline(cin, gender);
   cout << "Enter Patient disease :..." << endl;
@@ -217,7 +263,8 @@ void test(PatientDataModel &pdm) {
     instructions();
     cout << "Enter your choice :..." << endl;
     cin >> choice;
-    cin.ignore(); // to ignore the newline character after integer input
+    cin.ignore(numeric_limits<streamsize>::max(),
+               '\n'); // to ignore the newline character after integer input
     switch (choice) {
     case 1:
       addPatient(pdm);
@@ -227,6 +274,9 @@ void test(PatientDataModel &pdm) {
       break;
     case 3:
       pdm.chooseRecordsToView();
+      break;
+    case 4:
+      pdm.undoLastAction();
       break;
     case 5:
       cout << "Exiting from Emergency Room Patient Management System " << endl;

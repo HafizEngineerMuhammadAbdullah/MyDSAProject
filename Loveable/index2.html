@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ER Patient Management</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <h1>Emergency Room Patient Management</h1>
+    </header>
+
+    <!-- Form Section -->
+    <section class="form-section">
+      <h2>Add New Patient</h2>
+      <form id="patientForm">
+        <input type="number" id="id" placeholder="Patient ID" required>
+        <input type="text" id="name" placeholder="Name" required>
+        <input type="number" id="age" placeholder="Age" required>
+        <input type="text" id="gender" placeholder="Gender" required>
+        <input type="text" id="disease" placeholder="Disease" required>
+        <input type="text" id="complaint" placeholder="Complaint" required>
+        <button type="submit">Add Patient</button>
+      </form>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section class="dashboard">
+      <div class="patients-container">
+        <h2>Waiting Patients</h2>
+        <div id="waitingPatients" class="cards-container"></div>
+      </div>
+
+      <div class="patients-container">
+        <h2>Treated Patients</h2>
+        <div id="treatedPatients" class="cards-container"></div>
+      </div>
+    </section>
+
+    <section class="actions">
+      <button id="treatBtn">Treat Next Patient</button>
+      <button id="undoBtn">Undo Last Action</button>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
