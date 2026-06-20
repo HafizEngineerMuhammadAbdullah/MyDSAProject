@@ -29,7 +29,7 @@ TreeNode *insert(TreeNode *root,const Patient &p);
 TreeNode *searchByID(TreeNode *root, int id);
 
 // Since you're searching by name in an ID-sorted tree, you'll need a traversal
-void searchByName(TreeNode *root, string name);
+bool searchByName(TreeNode *root, string &name);
 
 // Returns the root after reorganizing for deletion
 TreeNode *remove(TreeNode *root, int id);

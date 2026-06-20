@@ -1,6 +1,8 @@
 
 #ifndef PATIENT_H
 #define PATIENT_H
+#include <string>
+using namespace std;
 // create a structure for Patient
 struct Patient {
   int id;

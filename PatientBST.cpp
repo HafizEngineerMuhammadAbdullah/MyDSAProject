@@ -10,6 +10,11 @@ TreeNode *insert(TreeNode *root, const Patient &p) {
   if (root == nullptr) {
     return new TreeNode(p.id, p);
   }
+  // Don't insert those node(blocked node) which has the same id as insert
+  // before
+  if (p.id == root->patientId) {
+    return root;
+  }
   // if patient id is lesser than root  node value then insert(put/push/add)
   // it to the left subtree of the root node so that it fullfills the BST
   // requirements
@@ -47,9 +52,9 @@ TreeNode *remove(TreeNode *root, int id) {
   if (id < root->patientId) {
     root->left = remove(root->left, id);
   } else if (id > root->patientId) { // if key value is greater than root node
-                                       // value
-                                       // ,try to search(find) it to  the right
-                                       // subtree of the root node
+                                     // value
+                                     // ,try to search(find) it to  the right
+                                     // subtree of the root node
     root->right = remove(root->right, id);
   } else { // that particular(specific) deleted node has been found(searched)
     // Case I : When the deleted node has either no children node or only has
@@ -76,7 +81,7 @@ TreeNode *remove(TreeNode *root, int id) {
   return root; // return the root simply from here
 }
 
-//TC:O(logn),SC:O(h)
+// TC:O(logn),SC:O(h)
 TreeNode *searchByID(TreeNode *root, int id) {
   // Base Case : if the root is null or the root's data matches the id, return
   // the root
@@ -90,15 +95,16 @@ TreeNode *searchByID(TreeNode *root, int id) {
 
 // Search by Name (full traversal required)
 // TC:O(n) , SC:O(n)
-void searchByName(TreeNode *root, string name) {
+bool searchByName(TreeNode *root, string &name) {
   // Base Case :
   if (!root) {
-    return;
+    return false;
   }
 
   if (root->patientData.name == name) {
-    cout << name << "  found in record with ID:  " << root->patientData.id << endl;
+    cout << myName << "  found in record with ID:  " << root->patientData.id
+         << endl;
+    return true;
   }
-  searchByName(root->left, name);
-  searchByName(root->right, name);
+  return searchByName(root->left, name) || searchByName(root->right, name);
 }

@@ -1,3 +1,5 @@
+#include "Patient.h"
+#include "PatientBST.h"
 #include <deque>
 #include <iomanip>
 #include <iostream>
@@ -7,8 +9,6 @@
 #include <stack>
 #include <string>
 #include <utility>
-#include "PatientBST.h"
-#include "Patient.h"
 using namespace std;
 
 // create a PatientDataModel that manages the patient records using a queue and
@@ -26,16 +26,20 @@ public:
   // Check for duplicate ID
   bool isDuplicateID(int id) {
     // Check treated list
-    for (const auto &p : l) if (p.id == id) return true;
-    
+    for (const auto &p : l)
+      if (p.id == id)
+        return true;
+
     // Check waiting deque using a simple range-based loop (No copying!)
-    for (const auto &p : dq) if (p.id == id) return true;
+    for (const auto &p : dq)
+      if (p.id == id)
+        return true;
 
     return false;
-}
+  }
 
   // function to add a patient record to the queue
-  void addPatientRecord(const Patient &p) {
+  void addPatientRecord(const Patient &p, TreeNode *root) {
     // Check for duplicate ID before adding
     if (isDuplicateID(p.id)) {
       cout << "Patient with ID " << p.id << " already exists!\n";
@@ -43,6 +47,7 @@ public:
     }
 
     dq.push_back(p);
+    root = insert(root, p);
     Patient PatientX = p;
     history.push({"ADD", PatientX});
   }
@@ -64,7 +69,7 @@ public:
 
   // function that undo the last action performed (either adding a patient or
   // treating a patient)
-  void undoLastAction() {
+  void undoLastAction(TreeNode *root) {
     // if the history stack is empty, there is no action to undo
     if (history.empty()) {
       cout << "Nothing to undo" << endl;
@@ -98,6 +103,7 @@ public:
       // q = tempQ;
       // Alternative: Just pop the last element
       dq.pop_back();
+      root = remove(root, p.id);
     }
 
     // if the last action was TREAT, we need to move the last treated patient
@@ -130,6 +136,7 @@ public:
     history.pop();
     cout << "Undo successful!\n";
   }
+
 
   // function to allow the user to choose which records to view (waiting
   // patients, treated patients, or both)
@@ -176,7 +183,7 @@ public:
     cout << "\n \t \t \t \t \t \t \t Waiting Patients: " << endl;
     cout << "\n \t \t \t \t \t \t \t---------------------" << endl;
     showPatientHeader();
-      for(auto &p : dq){
+    for (auto &p : dq) {
       cout << "Patient " << (++countPatient) << endl;
       cout << setw(3) << p.id << setw(15) << p.name << setw(5) << p.age
            << setw(10) << p.gender << setw(15) << p.disease << setw(20)
@@ -208,7 +215,7 @@ public:
 
 // function prototypes
 void instructions();
-void test(PatientDataModel &);
+void test(PatientDataModel &,TreeNode *);
 void addPatient(PatientDataModel &);
 // main function to run the program
 int main() {
@@ -218,7 +225,8 @@ int main() {
        << endl;
   // PatientDataModel Object
   PatientDataModel pdm;
-  test(pdm);
+  TreeNode *root = nullptr;
+  test(pdm, root);
   return 0;
 }
 
@@ -228,11 +236,13 @@ void instructions() {
   cout << "2.Treat Patient" << endl;
   cout << "3.View all records" << endl;
   cout << "4.Undo Last Action" << endl;
-  cout << "5.Exit" << endl;
+  cout << "5.Search for a Patient By Id" << endl;
+  cout << "6.Search for a Patient By Name" << endl;
+  cout << "7.Exit" << endl;
 }
 
 // function to add a patient record to the PatientDataModel
-void addPatient(PatientDataModel &pdm) {
+void addPatient(PatientDataModel &pdm, TreeNode *root) {
   int id;
   unsigned int age;
   string name, gender, disease, complaint;
@@ -253,12 +263,15 @@ void addPatient(PatientDataModel &pdm) {
        << endl;
   getline(cin, complaint);
   Patient p(id, name, age, gender, disease, complaint);
-  pdm.addPatientRecord(p);
+  pdm.addPatientRecord(p, root);
 }
 
 // function to test the PatientDataModel class and its functionalities
-void test(PatientDataModel &pdm) {
+void test(PatientDataModel &pdm, TreeNode *root) {
+  boolalpha(cout);
+  string name;
   int choice;
+  int iD;
   do {
     instructions();
     cout << "Enter your choice :..." << endl;
@@ -267,7 +280,7 @@ void test(PatientDataModel &pdm) {
                '\n'); // to ignore the newline character after integer input
     switch (choice) {
     case 1:
-      addPatient(pdm);
+      addPatient(pdm, root);
       break;
     case 2:
       pdm.treatPatient();
@@ -276,9 +289,24 @@ void test(PatientDataModel &pdm) {
       pdm.chooseRecordsToView();
       break;
     case 4:
-      pdm.undoLastAction();
+      pdm.undoLastAction(root);
       break;
     case 5:
+      cout << "Enter Patient ID to search:..." << endl;
+      cin >> iD;
+      cin.ignore(numeric_limits<streamsize>::max(), '\n');
+      (searchByID(root, iD))
+          ? cout << "Patient with ID " << iD << " found in records.\n"
+          : cout << "Patient with ID " << iD << " not found in records.\n";
+      break;
+    case 6:
+      cout << "Enter Patient Name to search:..." << endl;
+      getline(cin, name);
+      (searchByName(root, name))
+          ? cout << "Patient with name " << name << " found in records.\n"
+          : cout << "Patient with name " << name << " not found in records.\n";
+      break;
+    case 7:
       cout << "Exiting from Emergency Room Patient Management System " << endl;
       break;
     default:
